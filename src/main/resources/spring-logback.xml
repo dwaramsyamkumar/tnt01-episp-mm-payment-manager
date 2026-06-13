@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE configuration>
+<configuration>
+    <shutdownHook class="ch.qos.logback.core.hook.DefaultShutdownHook" />
+    <property resource="application.yml" />
+    <springProperty scope="context" name="active_profile" source="spring.profiles.active"/>
+    <springProperty scope="context" name="app" source="spring.application.name" />
+    <contextName>${app}</contextName>
+    <appender name="CONSOLE"
+
+              class="ch.qos.logback.core.ConsoleAppender">
+        <encoder
+
+                class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+            <providers>
+                <contextName>
+                    <fieldName>application</fieldName>
+                </contextName>
+                <timestamp>
+                    <fieldName>timestamp</fieldName>
+                    <timeZone>UTC</timeZone>
+                </timestamp>
+                <mdc/>
+                <arguments>
+                    <includeNonStructuredArguments>false</includeNonStructuredArguments>
+                </arguments>
+                <stackTrace>
+                    <fieldName>stack</fieldName>
+                </stackTrace>
+                <message>
+                    <fieldName>msg</fieldName>
+                </message>
+            </providers>
+        </encoder>
+    </appender>
+    <springProfile name="dev">
+        <logger name="DEBUG" value="DEBUG">
+            <appender-ref ref="CONSOLE" />
+        </logger>
+    </springProfile>
+    <springProfile name="nft">
+        <logger name="DEBUG" value="DEBUG">
+            <appender-ref ref="CONSOLE" />
+        </logger>
+    </springProfile>
+    <springProfile name="production">
+        <logger name="DEBUG" value="DEBUG">
+            <appender-ref ref="CONSOLE" />
+        </logger>
+    </springProfile>
+    <root level="DEBUG">
+        <appender-ref ref="CONSOLE" />
+    </root>
+</configuration>

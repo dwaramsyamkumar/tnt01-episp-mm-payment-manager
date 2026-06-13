@@ -1,0 +1,221 @@
+server:
+  port: 8082
+  error:
+    whitelable:
+      enabled: false
+  servlet:
+    context-path: /payment-manager-service
+
+logging:
+  level:
+    root: INFO
+    feign: DEBUG
+    com.lbg.episp.payment.manager.client.OCISClientMock: TRACE
+    com.lbg.episp.payment.manager.client.EntitlementClient: TRACE
+    com.lbg.episp.payment.manager.client.TSPAdaptorClient: TRACE
+    com.lbg.episp.payment.manager.client.AuditEnterpriseClientMock: TRACE
+
+spring:
+  application:
+    name: PaymentManagerApi
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    properties:
+      hibernate:
+        show-sql: true
+        format-sql: true
+        ddl-auto: none
+        jdbc:
+          batch_size: 100
+          order_inserts: true
+  datasource:
+    url: jdbc:postgresql://localhost:${pgadapter.port}/projects%2F${spanner.project}%2Finstances%2F${spanner.instance}%2Fdatabases%2F${spanner.database}?${spanner.ddl_transaction_mode}
+pgadapter:
+  port: 5432
+  enable: true
+spanner:
+  project: tnt01-opbcda-bld-01-8dc0
+  instance: ob-episp-spanner
+  database: epispdb1
+  ddl_transaction_mode: options=-c%20spanner.ddl_transaction_mode=AutocommitExplicitTransaction
+  support_drop_cascade: false
+management:
+  endpoints:
+    web:
+      base-path: "/{versionNumber}"
+      discovery:
+        enabled: false
+      exposure:
+        include: "info, health, refresh"
+    jmx:
+      exposure:
+        exclude: "*"
+    enabled-by-default: false
+  endpoint:
+    health:
+      enabled: true
+      show-details: always
+    info:
+      enabled: true
+    refresh:
+      enabled: true
+  health:
+  defaults:
+    enabled: false
+  refresh:
+    enabled: true
+health:
+  defaults:
+    enabled: false
+  circuitbreakers:
+    enabled: true
+
+encryption:
+  aes:
+    key: '/aeskey'
+
+mock:
+  enabled: false
+
+entitlement:
+  clientId: '/entitlementsclientid'
+  clientSecret: '/entitlementsclientsecret'
+  keyStore: '/entitlementskeystore.jks'
+  trustStore: '/entitlementstruststore.jks'
+  keyPassword: '/entitlementspassword'
+  trustPassword: '/entitlementspassword'
+
+ocisConfiguration:
+  clientId: '/clientid'
+  clientSecret: '/clientsecret'
+  keyStore: '/keystore.jks'
+  trustStore: '/truststore.jks'
+  keyPassword: '/password'
+
+resilience4j.circuitbreaker:
+  instances:
+    database:
+      registerHealthIndicator: true
+      slidingWindowType: COUNT_BASED
+      slidingWindowSize: 60
+      minimumNumberOfCalls: 20
+      failureRateThreshold: 50
+      waitDurationInOpenState: 30s
+      permittedNumberOfCallsInHalfOpenState: 1
+      automaticTransitionFromOpenToHalfopenEnabled: true
+      eventConsumerBufferSize: 1
+      recordExceptions:
+        - jakarta.persistence.PersistenceException
+        - org.springframework.dao.DataAccessException
+    service:
+      registerHealthIndicator: true
+      slidingWindowType: COUNT_BASED
+      slidingWindowSize: 60
+      minimumNumberOfCalls: 20
+      failureRateThreshold: 50
+      waitDurationInOpenState: 30s
+      permittedNumberOfCallsInHalfopenState: 1
+      automaticTransitionFromOpenToHalfopenEnabled: true
+      eventConsumerBufferSize: 1
+      recordExceptions:
+        - java.net.ConnectException
+        - org.springframework.web.client.HttpServerErrorException
+
+feianConfigurations:
+  tsp-adaptor-enterprise:
+    url: https://api.opb.ew2.tnt01-bld.oncp.dev/tsp-adopter-service
+    connectTimeout: 3000
+    readTimeout: 3000
+    loggerLevel: full
+    noofRetries: 5
+    retryEnabled: true
+  consent-manager-enterprise:
+    url: http://localhost:8086/consent-manager
+    connectTimeout: 3000
+    readTimeout: 3000
+    loggerLevel: full
+    noofRetries: 5
+    retryEnabled: true
+  audit-enterprise:
+    url: http://localhost:8097/episp-audit-event-enterprise-api/episp
+    connectTimeout: 3000
+    readTimeout: 3000
+    loggerLevel: full
+    noofRetries: 5
+    retryEnabled: true
+  ocis-service:
+    url: https://apic-v10-ent.test.lloydsbanking.cloud/lbg-sit/sit01
+    connectTimeout: 3000
+    readTimeout: 3000
+    loggerLevel: full
+    noofRetries: 5
+    retryEnabled: true
+  entitlement-service:
+    url: https://eny-apgi01-euwe2.dmz-bld.oncp.dev
+    connectTimeout: 3000
+    readTimeout: 3000
+    loggerLevel: full
+    noofRetries: 5
+    retryEnabled: true
+
+swaggerDocs:
+  email: dwaram.syam-kumar@lloydsbanking.com
+  name: Enterprise PISP
+  contextPath: /payment-manager-service
+
+brand:
+  ho-accounts:
+    LYDS: 77290000000000
+    BOS: 77290000000000
+    HFX: 77290000000000
+    MBN: 77290000000000
+    SW: 77290000000001;77290000000002;77290000010003;77290000000004;77290000000005;23058021862465;30406701362320
+
+SW:
+  redirect-urls:
+    - https://personal.secure.scottishwidows.co.uk/app/openbanking-consents
+    - https://wealth.personal.secure.scottishwidows.co.uk/tinkpay/status-redirect
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile:
+        mvc:
+          throw-exception-if-no-handler-found: true
+  main:
+    banner-mode: 'off'
+  web:
+    resources:
+      add-mappings: false
+
+logging:
+  config: classpath:spring-logback.xml
+  pattern:
+    console: "%d{dd-MM-yyyy HH:mm:ss.SSS} %highlight(%-5level) %logger: %msg%n"
+    file: "%d %-5level [%thread] %logger: %msg%n"
+  level:
+    org.springframework.web: DEBUG
+    com.lbg.episp.payment.manager: DEBUG
+    web: DEBUG
+  register-shutdown-hook: false
+info:
+  app:
+    name: ${spring.application.name}
+    version: ${build.version}
+    layer: ${build.layer}
+    artifact: ${build.artifact}
+    group: ${build.group}
+    time: ${build.time}
+  git:
+    branch: ${git.branch}
+    commit:
+      id: ${git.commit.id}
+      time: ${git.commit.time}
+env: ${spring.profiles.active}
+jenkins:
+  build: ${env.BUILD_NUMBER}

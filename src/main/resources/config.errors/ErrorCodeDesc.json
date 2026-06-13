@@ -1,0 +1,52 @@
+{
+  "EPISP_API_ERR_400_01": {
+    "code": "EPISP_API_ERR_400_01",
+    "reasonCode": "Invalid Request",
+    "message": "The request is invalid due to malformed syntax or missing required parameters."
+  },
+  "EPISP_API_ERR_422_01": {
+    "code": "EPISP_API_ERR_422_01",
+    "reasonCode": "Validation failed",
+    "message": "One or more fields failed validation"
+  },
+  "EPISP_API_ERR_500_01": {
+    "code": "EPISP_API_ERR_500_01",
+    "reasonCode": "Internal Server Error",
+    "message": "An unexpected error occurred on the server."
+  },
+  "EPISP_API_ERR_404_01": {
+    "code": "EPISP_API_ERR_404_01",
+    "reasonCode": "Not Found",
+    "message": "The requested resource could not be found."
+  },
+  "EPISP_API_ERR_503_01": {
+    "code": "EPISP_API_ERR_503_01",
+    "reasonCode": "Service Unavailable",
+    "message": "The service is currently unavailable. Please try again later."
+  },
+  "EPISP_API_ERR_405_01": {
+    "code": "EPISP_API_ERR_405_01",
+    "reasonCode": "Method Not Allowed",
+    "message": "The HTTP method used is not supported for this resource."
+  },
+  "EPISP_API_ERR_406_01": {
+    "code": "EPISP_API_ERR_406_01",
+    "reasonCode": "Not acceptable",
+    "message": "The requested resource is not acceptable according to the Accept headers."
+  },
+  "EPISP_API_ERR_403_01": {
+    "code": "EPISP_API_ERR_403_01",
+    "reasonCode": "Forbidden",
+    "message": "You do not have permission to access this resource."
+  },
+  "EPISP_API_ERR_429_01": {
+    "code": "EPISP_API_ERR_429_01",
+    "reasonCode": "Rate Limit Exceeded",
+    "message": "You have exceeded the rate limit for requests. Please try again later."
+  },
+  "EPISP_API_ERR_401_01": {
+    "code": "EPISP_API_ERR_401_01",
+    "reasonCode": "Unauthorized",
+    "message": "Authentication is required and has failed or has not yet been provided."
+  }
+}
